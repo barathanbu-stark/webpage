@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#e67e22">
+  <title>Restaurant — Admin</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <!-- Login screen -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <h1>Admin Login</h1>
+      <p class="login-hint">Enter your admin PIN to open the admin panel.<br>Default PIN: <strong>1234</strong></p>
+      <form id="login-form">
+        <input type="password" id="pin-input" class="form-input" placeholder="Enter PIN" maxlength="8" required autocomplete="off" inputmode="numeric">
+        <p id="login-error" class="login-error" hidden>Incorrect PIN. Try again.</p>
+        <button type="submit" class="btn btn-primary btn-full">Login</button>
+      </form>
+      <a href="index.html" class="back-link">← Back to Menu</a>
+    </div>
+  </div>
+
+  <!-- Admin app -->
+  <div id="admin-app" hidden>
+    <header class="site-header">
+      <div class="header-inner">
+        <h1>Admin Panel</h1>
+        <div class="header-actions">
+          <a href="index.html" class="admin-link">View Menu</a>
+          <button type="button" id="logout-btn" class="admin-link btn-logout">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="admin-tabs">
+      <button type="button" class="tab-btn active" data-tab="section-menu">Manage Menu</button>
+      <button type="button" class="tab-btn" data-tab="section-report">Sales Report</button>
+      <button type="button" class="tab-btn" data-tab="section-settings">Settings</button>
+    </nav>
+
+    <main class="admin-main">
+      <!-- Manage Menu -->
+      <section id="section-menu" class="admin-section">
+        <h2>Add Menu Item</h2>
+        <form id="add-menu-form" class="admin-form add-item-form">
+          <label class="form-field">
+            Item Name
+            <input type="text" id="add-name" class="form-input" placeholder="e.g. Idly" required>
+          </label>
+          <label class="form-field">
+            Price (₹)
+            <input type="number" id="add-price" class="form-input" placeholder="e.g. 40" min="0" step="1" required inputmode="numeric">
+          </label>
+          <label class="form-field">
+            Food Photo
+            <input type="file" id="add-image-upload" class="form-input file-input" accept="image/*">
+            <span class="field-hint">Tap to choose from gallery or take a photo</span>
+          </label>
+          <div id="add-image-preview-wrap" class="image-preview-wrap" hidden>
+            <img id="add-image-preview" class="food-preview" alt="Food preview">
+            <button type="button" id="add-image-clear" class="btn btn-secondary btn-small">Remove Photo</button>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full-mobile">Add Item</button>
+        </form>
+
+        <h2>Current Menu</h2>
+        <div id="menu-cards" class="menu-cards mobile-only"></div>
+        <div class="table-wrap desktop-only">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="menu-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Sales Report -->
+      <section id="section-report" class="admin-section" hidden>
+        <h2>Monthly Sales Report</h2>
+        <div class="report-controls">
+          <label>
+            Month
+            <input type="month" id="report-month" class="form-input">
+          </label>
+          <button type="button" id="refresh-report-btn" class="btn btn-secondary">Refresh</button>
+          <button type="button" id="export-csv-btn" class="btn btn-primary">Export CSV</button>
+        </div>
+
+        <div class="report-summary">
+          <div class="summary-card">
+            <span class="summary-label">Total Orders</span>
+            <span id="report-orders" class="summary-value">0</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Total Revenue</span>
+            <span id="report-revenue" class="summary-value">₹0.00</span>
+          </div>
+        </div>
+
+        <h3>Items Sold</h3>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Quantity Sold</th>
+                <th>Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="report-items-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="section-settings" class="admin-section" hidden>
+        <h2>Settings</h2>
+        <form id="settings-form" class="settings-form">
+          <label>
+            Restaurant Name
+            <input type="text" id="settings-restaurant" class="form-input" placeholder="Restaurant">
+          </label>
+          <label>
+            Payment QR Code
+            <input type="file" id="settings-qr-upload" class="form-input file-input" accept="image/*">
+            <span class="field-hint">Upload your UPI/payment QR image from your gallery (max 2 MB).</span>
+          </label>
+          <div class="qr-preview-wrap">
+            <p id="qr-upload-status" class="qr-upload-status">No payment QR uploaded yet.</p>
+            <p id="qr-preview-placeholder" class="qr-preview-placeholder">Upload an image above to use for Pay Now</p>
+            <img id="qr-preview" class="qr-preview" alt="Payment QR preview" hidden>
+            <button type="button" id="remove-qr-btn" class="btn btn-secondary btn-small">Remove QR</button>
+          </div>
+          <label>
+            New Admin PIN
+            <input type="password" id="settings-pin" class="form-input" placeholder="Leave blank to keep current PIN" maxlength="8" autocomplete="new-password">
+            <span class="field-hint">Default PIN is 1234. Enter a new PIN here to change it.</span>
+          </label>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit modal -->
+  <div id="edit-modal" class="modal" hidden>
+    <div class="modal-content modal-wide">
+      <h2>Edit Menu Item</h2>
+      <form id="edit-menu-form">
+        <input type="hidden" id="edit-id">
+        <label>
+          Name
+          <input type="text" id="edit-name" class="form-input" required>
+        </label>
+        <label>
+          Price (₹)
+          <input type="number" id="edit-price" class="form-input" min="0" step="1" required>
+        </label>
+        <label>
+          Food Photo
+          <input type="file" id="edit-image-upload" class="form-input file-input" accept="image/*">
+          <span class="field-hint">Tap to change photo from gallery</span>
+        </label>
+        <div id="edit-image-preview-wrap" class="image-preview-wrap">
+          <img id="edit-image-preview" class="food-preview" alt="Food preview">
+        </div>
+        <input type="hidden" id="edit-image-data">
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <button type="button" id="cancel-edit-btn" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#e67e22">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Restaurant — Order</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <h1 id="restaurant-name">Restaurant</h1>
+      <a href="admin.html" class="admin-link">Admin</a>
+    </div>
+    <p id="qr-notice" class="upi-notice" hidden>Upload payment QR in Admin → Settings to enable Pay Now.</p>
+  </header>
+
+  <main class="main-layout">
+    <section class="menu-section">
+      <h2>Menu</h2>
+      <p class="section-hint">Click an item to add it to your bill</p>
+      <div id="menu-grid" class="menu-grid"></div>
+    </section>
+
+    <aside class="bill-panel" id="bill-panel">
+      <h2>Bill</h2>
+      <p id="cart-empty" class="cart-empty">No items yet. Click a menu item to start.</p>
+      <div id="cart-items" class="cart-items"></div>
+      <div class="cart-footer">
+        <div class="cart-total-row">
+          <span>Total</span>
+          <span id="cart-total" class="cart-total">₹0.00</span>
+        </div>
+        <div id="cart-actions" class="cart-actions" hidden>
+          <button type="button" id="clear-cart-btn" class="btn btn-secondary">Clear Cart</button>
+          <button type="button" id="print-bill-btn" class="btn btn-secondary">Print Bill</button>
+          <button type="button" id="download-pdf-btn" class="btn btn-secondary">Download PDF</button>
+          <button type="button" id="pay-now-btn" class="btn btn-primary">Pay Now</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile sticky cart bar -->
+  <div id="mobile-cart-bar" class="mobile-cart-bar" hidden>
+    <div class="mobile-cart-info">
+      <span id="mobile-cart-count" class="mobile-cart-count">0 items</span>
+      <span id="mobile-cart-total" class="mobile-cart-total">₹0.00</span>
+    </div>
+    <button type="button" id="mobile-view-bill-btn" class="btn btn-primary mobile-cart-btn">View Bill</button>
+  </div>
+
+  <!-- Print-only bill -->
+  <div id="print-bill" class="print-bill" aria-hidden="true">
+    <h2 id="print-restaurant-name">Restaurant</h2>
+    <p class="print-date" id="print-date"></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody id="print-items"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3"><strong>Grand Total</strong></td>
+          <td id="print-total"><strong>₹0.00</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+    <p class="print-thanks">Thank you for dining with us!</p>
+  </div>
+
+  <!-- Payment modal -->
+  <div id="payment-modal" class="modal" hidden>
+    <div class="modal-content">
+      <h2>Scan &amp; Pay</h2>
+      <p id="qr-warning" class="upi-warning" hidden>Upload payment QR in Admin → Settings.</p>
+      <div id="qr-code" class="qr-code"></div>
+      <div id="payment-summary" class="payment-summary"></div>
+      <p class="payment-total-label">Amount: <strong id="payment-total">₹0.00</strong></p>
+      <p class="payment-hint">Scan the QR code to pay, then confirm payment below.</p>
+      <div class="modal-actions">
+        <button type="button" id="payment-complete-btn" class="btn btn-primary">Payment Complete</button>
+        <button type="button" id="close-modal-btn" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/billing.js"></script>
+  <script>
+    initStorage();
+
+    const config = getConfig();
+    document.getElementById('restaurant-name').textContent = config.restaurantName;
+    document.getElementById('print-restaurant-name').textContent = config.restaurantName;
+
+    if (!getPaymentQr()) {
+      document.getElementById('qr-notice').hidden = false;
+    }
+
+    const menuGrid = document.getElementById('menu-grid');
+    renderMenu(menuGrid, addToCart);
+    initCart();
+    initBilling();
+  </script>
+</body>
+</html>
